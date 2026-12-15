@@ -7,6 +7,14 @@
 
 열린 과제: [[Next-Tasks]] · 사람이 읽을 연표: [[Summaries/History]] · 지도: [[index]]
 
+## 2026-12-15 — FE-49
+
+### FE-49. 아젠다 세션의 시간·제목·연자·종류를 편집하는 UI
+**무엇** — `components/screens/EditorScreen.tsx`의 `AgendaSection` 세션 행은 시간(`x.time`)·제목(`x.title`)·연자(`x.speaker`)·종류(`x.kind`)가 전부 정적 `<div>`다. `input`·`contentEditable`·모달이 어디에도 없어, 가능한 조작은 `SESSION_LIB`(고정 3개 템플릿) 추가·순서 변경·삭제뿐이다. 행마다 입력칸(종류는 `select`)을 두고 기존 `patchEvent` → 세션 저장 큐(`flushSessionSave`)로 연결한다. 서버 `PUT /api/events/[id]/sessions`는 이미 네 필드를 자유 텍스트로 받으므로 **FE만 하면 된다.**
+**왜** — 운영자가 세션 내용을 직접 입력할 방법이 없다. FE-55(템플릿 반복 시 완전 중복)와 겹치면, 세션이 3개를 넘는 실제 행사는 원하는 아젠다를 아예 만들 수 없다.
+**완료 기준** — 에디터에서 세션 네 필드를 고침 → "방금 저장됨" → 새로고침해도 유지 → 참가자 화면(`/{slug}`)에 같은 값. 게스트 이벤트는 로컬 저장으로 같은 흐름. lint·build 통과.
+**결과** — 기존 구현 커밋 `26625d4`는 후속 PR을 통해 main에 포함돼 있었다. 전용 브랜치에서 게스트 네 필드 수정·새로고침 유지, 로컬 합성 인증 계정의 실제 D1 저장·복원, 공개 참가자 화면 반영, 빈 제목 오류·복구를 검증했다. build·테스트 239건 및 미추적 deliverables 제외 lint 통과. 실제 Google OAuth·원격 배포는 미검증이다. 상세 [[Reviews/2026-12-15-fe49-verification]].
+
 ## 2026-10-26 — 전체 리뷰 보완 FE-64~66
 
 ### FE-64. 동일 행사 필드 저장의 역순 반영 방지
