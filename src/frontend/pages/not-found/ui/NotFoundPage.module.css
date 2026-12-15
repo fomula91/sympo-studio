@@ -1,0 +1,101 @@
+.page {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 clamp(24px, 6vw, 88px);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-pretendard), sans-serif;
+}
+
+.header, .footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.header { min-height: 112px; border-bottom: 1px solid var(--line); }
+.logo { display: inline-block; text-decoration: none; border-radius: 6px; }
+.headerNote, .footer { color: var(--muted2); font-size: 12px; }
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 72px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(40px, 7vw, 100px);
+}
+
+.art {
+  position: relative;
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.agenda {
+  position: absolute;
+  inset: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transform: rotate(-8deg);
+}
+.agenda span { height: 66px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+.agenda span:nth-child(2) { margin-left: 48px; background: var(--brand-soft); border-style: dashed; }
+.agenda span:nth-child(3) { margin-right: 48px; }
+.number { z-index: 1; font-size: clamp(100px, 12vw, 168px); font-weight: 750; line-height: 1; letter-spacing: -.08em; padding-right: .08em; }
+.caption { z-index: 1; padding: 8px 12px; margin-top: 20px; border-radius: 6px; background: var(--surface); color: var(--muted2); font-size: 12px; }
+.eyebrow { margin: 0 0 20px; font: 11px ui-monospace, monospace; letter-spacing: .16em; color: var(--brand); }
+.content h1 { margin: 0; font-size: clamp(30px, 3.4vw, 44px); font-weight: 750; line-height: 1.35; letter-spacing: -.04em; word-break: keep-all; }
+.description { max-width: 380px; margin: 22px 0 0; font-size: 15px; line-height: 1.85; color: var(--muted2); word-break: keep-all; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+.primary, .secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.primary { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.primary:hover { background: var(--brand-press); color: var(--on-brand); }
+.secondary { background: var(--surface); color: var(--ink); }
+.secondary:hover { background: var(--hover); color: var(--ink); border-color: var(--hover-border); }
+.logo:focus-visible, .primary:focus-visible, .secondary:focus-visible { outline: 3px solid var(--brand); outline-offset: 5px; }
+.hint { margin-top: 20px; max-width: 380px; font-size: 12px; line-height: 1.7; color: var(--muted2); word-break: keep-all; }
+.footer { min-height: 76px; border-top: 1px solid var(--line); }
+.footer span:first-child { font: 10px ui-monospace, monospace; letter-spacing: .1em; }
+
+@media (max-width: 700px) {
+  .header { min-height: 88px; }
+  .headerNote { display: none; }
+  .main { grid-template-columns: 1fr; padding: 32px 0 40px; gap: 32px; max-width: 440px; }
+  .art { min-height: 220px; border-radius: 18px; }
+  .number { font-size: 108px; }
+  .agenda { inset: 20px; }
+  .agenda span { height: 40px; }
+  .caption { margin-top: 12px; }
+  .eyebrow { margin-bottom: 14px; }
+  .description { font-size: 14px; margin-top: 16px; }
+  .actions { margin-top: 24px; }
+  .footer { flex-wrap: wrap; justify-content: flex-start; gap: 10px 24px; padding: 20px 0; min-height: 72px; }
+}
