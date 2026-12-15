@@ -27,5 +27,5 @@ export const FIELD_DEFS = [
   // 팀원 리뷰 지적 — 숫자가 아닌 값을 넣어도 저장됨으로 표시됐다(`detailPatchToBody`가
   // 파싱 실패 시 조용히 capacity를 null로 보내 실제로는 값이 지워지는데도). 입력을
   // 숫자로만 제한해 애초에 그 값이 나올 수 없게 한다. 자릿수는 서버 상한 `MAX_CAPACITY`에서 온다.
-  { k: 'cap' as const, label: '예상 참여 인원', hint: '리포트 분모로 사용 — 숫자만 입력됩니다', type: 'text' as const, inputMode: 'numeric' as const, maxLength: CAPACITY_MAX_DIGITS },
+  { k: 'cap' as const, label: '예상 참여 인원', hint: '행사의 예상 참여 인원을 입력해 주세요 — 숫자만 입력됩니다', type: 'text' as const, inputMode: 'numeric' as const, maxLength: CAPACITY_MAX_DIGITS },
 ];
