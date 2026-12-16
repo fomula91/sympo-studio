@@ -20,7 +20,7 @@ import { fetchCurrentUser } from "@fe/entities/account";
 import type { EventStatus } from "@fe/entities/event";
 import { PRESETS } from "@fe/entities/theme";
 import type { AuthUser } from "@fe/entities/account";
-import type { EventItem, PatchEvent, PatchEventFn, Session } from "@fe/entities/event";
+import type { EventItem, PatchEvent, PatchEventFn, Session, DocumentMetadata } from "@fe/entities/event";
 import type { Patch, PatchFn, StudioState } from "./types";
 import type { Preset } from "@fe/entities/theme";
 
@@ -70,6 +70,7 @@ interface StudioContextValue {
   // 자료 한 건을 지운다(메타 목록에서 빼고 PUT). R2 객체는 서버가 D1 삭제 뒤 함께
   // 지우고, 그게 실패해도 자정 Cron이 회수한다(BE-35) — 클라이언트가 할 일은 없다.
   removeDocument: (docId: number) => Promise<void>;
+  updateDocumentMetadata: (docId: number, metadata: DocumentMetadata) => Promise<void>;
   // 로그인 사용자만 호출 가능(FE-40) — 실패(401·409 등)는 그대로 던진다.
   createPreset: (input: { id: string; label: string; hue: number; chroma: number }) => Promise<Preset>;
   // 이 presetId가 서버에도 알려져 있는가(내장 PRESETS 또는 POST /api/presets로 이미
@@ -599,7 +600,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     },
     [effectiveId, serverIds, flushServerSave, flushSessionSave],
   );
-  const { addDocument, removeDocument } = useDocumentUpload({ s, setS, effectiveId, serverIds });
+  const { addDocument, removeDocument, updateDocumentMetadata } = useDocumentUpload({ s, setS, effectiveId, serverIds });
 
   const presets = useMemo(() => [...PRESETS, ...s.customPresets], [s.customPresets]);
   const value = useMemo(
@@ -622,6 +623,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       eventsListLoaded,
       addDocument,
       removeDocument,
+      updateDocumentMetadata,
       createPreset,
       isKnownPreset,
       importPrompt,
@@ -649,6 +651,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       eventsListLoaded,
       addDocument,
       removeDocument,
+      updateDocumentMetadata,
       createPreset,
       isKnownPreset,
       importPrompt,

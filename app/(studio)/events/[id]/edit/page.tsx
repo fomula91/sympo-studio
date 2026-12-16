@@ -20,6 +20,7 @@ export default function EditEventPage() {
     isKnownPreset,
     addDocument,
     removeDocument,
+    updateDocumentMetadata,
   } = useStudio();
 
   if (loadStatus === 'notfound') notFound();
@@ -54,6 +55,7 @@ export default function EditEventPage() {
       isKnownPreset={isKnownPreset}
       addDocument={addDocument}
       removeDocument={removeDocument}
+      updateDocumentMetadata={updateDocumentMetadata}
     />
   );
 }

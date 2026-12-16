@@ -5,6 +5,7 @@ export function toPreviewDocuments(documents: StudioDocument[]): DocumentInfo[] 
   return documents.map((document) => ({
     id: document.id,
     name: document.displayName,
+    tag: document.tag,
     status: document.status,
     pages: document.pageCount,
     sizeBytes: document.sizeBytes,

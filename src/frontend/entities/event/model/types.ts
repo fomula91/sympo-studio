@@ -62,6 +62,7 @@ export interface EventInfo {
 export interface DocumentInfo {
   id: number;
   name: string;
+  tag?: string | null;
   status: string; // 'pending'이면 아직 준비 중
   pages: number | null;
   // 이전 캐시·데모에는 없을 수 있다. API는 null 또는 바이트 수를 반환한다.
@@ -90,6 +91,8 @@ export interface StudioDocument {
   pageCount: number | null;
   uploadedAt: string | null;
 }
+
+export type DocumentMetadata = Pick<StudioDocument, 'displayName' | 'tag'>;
 
 export type PatchEvent = Partial<EventDetail> | null;
 

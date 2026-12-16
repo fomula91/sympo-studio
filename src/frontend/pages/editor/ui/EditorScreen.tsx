@@ -7,7 +7,7 @@ import { SECTIONS } from "../config/sections";
 import { derive, ICONSETS } from "@fe/shared/lib/theme/palette";
 import type { AuthUser } from "@fe/entities/account";
 import type { Device, PatchFn, StudioState } from "../model/state";
-import type { EventItem, PatchEventFn } from "@fe/entities/event";
+import type { EventItem, PatchEventFn, DocumentMetadata } from "@fe/entities/event";
 import type { Preset } from "@fe/entities/theme";
 import { MONO, monoLabel, UI } from "@fe/shared/config/ui";
 import AgendaSection from "./AgendaSection";
@@ -33,6 +33,7 @@ export default function EditorScreen({
   isKnownPreset,
   addDocument,
   removeDocument,
+  updateDocumentMetadata,
 }: {
   s: StudioState;
   ev: EventItem;
@@ -45,6 +46,7 @@ export default function EditorScreen({
   isKnownPreset: (presetId: string) => boolean;
   addDocument: (file: File) => Promise<void>;
   removeDocument: (docId: number) => Promise<void>;
+  updateDocumentMetadata: (docId: number, metadata: DocumentMetadata) => Promise<void>;
 }) {
   const preset = presets.find((p) => p.id === ev.presetId) || presets[0];
   const theme = derive(preset, ev.mode);
@@ -165,10 +167,12 @@ export default function EditorScreen({
         ) : null}
         {s.section === 'docs' ? (
           <DocsSection
+            key={ev.id}
             ev={ev}
             isServerEvent={isServerEvent}
             addDocument={addDocument}
             removeDocument={removeDocument}
+            updateDocumentMetadata={updateDocumentMetadata}
           />
         ) : null}
         {s.section === 'engage' ? (

@@ -8,3 +8,7 @@ export const SESSION_KINDS: readonly string[] = ['OPENING', 'LECTURE', 'PANEL', 
 
 export const SESSION_TITLE_MAX = 120;
 export const SESSION_SPEAKER_MAX = 80;
+
+/** 자료 이름·태그도 서버 검증과 편집 UI가 같은 상한을 사용한다 (FE-58). */
+export const DOCUMENT_NAME_MAX = 160;
+export const DOCUMENT_TAG_MAX = 40;
