@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 
-import { putStudioEventDocuments, uploadStudioDocument } from "@fe/entities/event";
+import { putStudioEventDocuments, uploadStudioDocument, DOCUMENT_NAME_MAX } from "@fe/entities/event";
 
-import type { EventItem, StudioDocument } from "@fe/entities/event";
+import type { EventItem, StudioDocument, DocumentMetadata } from "@fe/entities/event";
 import type { StudioState } from "./types";
 
 import type { Dispatch, SetStateAction } from 'react';
 
-import { toDocumentMetaBody } from './document-meta';
+import { toDocumentMetaBody, replaceDocumentMetadata } from './document-meta';
 
 export function useDocumentUpload({ s, setS, effectiveId, serverIds }: {
  s: StudioState;
@@ -66,7 +66,7 @@ export function useDocumentUpload({ s, setS, effectiveId, serverIds }: {
     async (file: File): Promise<void> => {
       if (effectiveId == null || !serverIds.has(effectiveId)) return;
       const id = effectiveId;
-      if (docsBusyRef.current.has(id)) return;
+      if (docsBusyRef.current.has(id)) throw new Error('다른 자료 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요.');
       docsBusyRef.current.add(id);
       try {
         const current = eventsRef.current.find((e) => e.id === id)?.documents ?? [];
@@ -74,7 +74,7 @@ export function useDocumentUpload({ s, setS, effectiveId, serverIds }: {
           ...current.map(toDocumentMetaBody),
           // 160자는 lib/agenda.ts DOC_NAME_MAX와 같다 — 안 자르면 긴 파일명이 메타
           // PUT을 400으로 거절해, 등록까지 끝낸 뒤에야 기술적인 에러 메시지로 실패한다.
-          { id: null, sessionId: null, displayName: file.name.replace(/\.[^.]+$/, '').slice(0, 160), tag: null },
+          { id: null, sessionId: null, displayName: file.name.replace(/\.[^.]+$/, '').slice(0, DOCUMENT_NAME_MAX), tag: null },
         ];
         const saved = await putStudioEventDocuments(id, metaBody);
         const existingIds = new Set(current.map((d) => d.id));
@@ -117,7 +117,7 @@ export function useDocumentUpload({ s, setS, effectiveId, serverIds }: {
     async (docId: number): Promise<void> => {
       if (effectiveId == null || !serverIds.has(effectiveId)) return;
       const id = effectiveId;
-      if (docsBusyRef.current.has(id)) return;
+      if (docsBusyRef.current.has(id)) throw new Error('다른 자료 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요.');
       docsBusyRef.current.add(id);
       try {
         const current = eventsRef.current.find((e) => e.id === id)?.documents ?? [];
@@ -130,5 +130,24 @@ export function useDocumentUpload({ s, setS, effectiveId, serverIds }: {
     },
     [effectiveId, serverIds, setEventDocuments],
   );
- return { addDocument, removeDocument };
+  const updateDocumentMetadata = useCallback(
+    async (docId: number, metadata: DocumentMetadata): Promise<void> => {
+      if (effectiveId == null) throw new Error('편집할 행사를 찾을 수 없습니다.');
+      const id = effectiveId;
+      if (docsBusyRef.current.has(id)) throw new Error('다른 자료 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요.');
+      docsBusyRef.current.add(id);
+      try {
+        const current = eventsRef.current.find(e => e.id === id)?.documents ?? [];
+        const next = replaceDocumentMetadata(current, docId, metadata);
+        const saved = serverIds.has(id)
+          ? await putStudioEventDocuments(id, next.map(toDocumentMetaBody))
+          : next;
+        setEventDocuments(id, () => saved);
+      } finally {
+        docsBusyRef.current.delete(id);
+      }
+    },
+    [effectiveId, serverIds, setEventDocuments],
+  );
+ return { addDocument, removeDocument, updateDocumentMetadata };
 }

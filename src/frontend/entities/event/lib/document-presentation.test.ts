@@ -7,6 +7,9 @@ const document: StudioDocument = {
   contentType: 'application/pdf', sizeBytes: 2048, pageCount: null, uploadedAt: null,
 };
 describe('자료 업로드 상태와 미리보기 열람 가능 여부', () => {
+  it('수정된 이름과 태그를 공유 미리보기까지 전달한다', () => {
+    expect(toPreviewDocuments([{ ...document, displayName: '수정 자료', tag: '수정 분류' }])[0]).toMatchObject({ name: '수정 자료', tag: '수정 분류' });
+  });
   it('업로드한 자료는 URL 없는 미리보기에서도 업로드 완료 상태를 유지한다', () => {
     const [preview] = toPreviewDocuments([document]);
     expect(preview).toMatchObject({ hasFile: true, sizeBytes: 2048, url: null });

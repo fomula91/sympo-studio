@@ -590,10 +590,12 @@ export default function Microsite({
                         letterSpacing: '-0.02em',
                         lineHeight: 1.35,
                         color: t.ink,
+                        overflowWrap: 'anywhere',
                       }}
                     >
                       {f.name}
                     </div>
+                    {f.tag ? <div style={{ fontSize: 11, color: t.brand, marginTop: 4, overflowWrap: 'anywhere' }}>{f.tag}</div> : null}
                     <div style={{ fontSize: 11.5, color: t.muted, marginTop: 3 }}>
                       {!uploaded ? '준비 중' : [
                         f.pages != null && f.pages > 0 ? `${f.pages}p` : '',

@@ -180,6 +180,7 @@ export default function PublicEventPage() {
   const documents: DocumentInfo[] = data.documents.map((d) => ({
     id: d.id,
     name: d.name,
+    tag: d.tag,
     status: d.status,
     pages: d.pages,
     sizeBytes: d.sizeBytes,

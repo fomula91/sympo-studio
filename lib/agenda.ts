@@ -1,5 +1,5 @@
 import { BadRequest } from './db';
-import { SESSION_KINDS, SESSION_TITLE_MAX, SESSION_SPEAKER_MAX } from './agenda-limits';
+import { SESSION_KINDS, SESSION_TITLE_MAX, SESSION_SPEAKER_MAX, DOCUMENT_NAME_MAX, DOCUMENT_TAG_MAX } from './agenda-limits';
 
 // 아젠다(sessions)·자료(documents) 쓰기의 입력 검증 (BE-14).
 //
@@ -14,8 +14,6 @@ import { SESSION_KINDS, SESSION_TITLE_MAX, SESSION_SPEAKER_MAX } from './agenda-
 export const MAX_SESSIONS = 60;
 export const MAX_DOCUMENTS = 60;
 
-const DOC_NAME_MAX = 160;
-const TAG_MAX = 40;
 
 /**
  * documents.status — 'ready'는 파일이 있는 상태다(BE-6).
@@ -153,8 +151,8 @@ export function validateDocumentsBody(raw: unknown): DocumentInput[] {
     return {
       id,
       sessionId: rowId(o.sessionId, `documents[${i}].sessionId`),
-      displayName: text(o.displayName, `documents[${i}].displayName`, DOC_NAME_MAX, true)!,
-      tag: text(o.tag, `documents[${i}].tag`, TAG_MAX, false),
+      displayName: text(o.displayName, `documents[${i}].displayName`, DOCUMENT_NAME_MAX, true)!,
+      tag: text(o.tag, `documents[${i}].tag`, DOCUMENT_TAG_MAX, false),
     };
   });
 

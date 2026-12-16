@@ -4,12 +4,13 @@ import { useRef, useState } from 'react';
 import { SectionTitle } from "@fe/shared/ui/SectionTitle";
 import { ApiClientError } from "@fe/shared/api/http";
 import { useArmedAction } from "@fe/shared/lib/state/useArmedAction";
-import type { EventItem } from "@fe/entities/event";
+import { DOCUMENT_NAME_MAX, DOCUMENT_TAG_MAX } from '@fe/entities/event';
+import type { EventItem, DocumentMetadata } from "@fe/entities/event";
+import { TextInput } from '@fe/shared/ui/TextInput';
 import { ghostBtn, MONO, UI } from "@fe/shared/config/ui";
 import { formatBytes } from '@fe/shared/lib/format/file-size';
 
-// 서버 상한과 값을 맞춘다(lib/r2.ts MAX_FILE_BYTES, lib/agenda.ts DOC_NAME_MAX) — 두
-// 모듈 다 서버 전용 의존성을 끌고 있어 클라이언트 번들에 직접 import하지 않는다.
+// 파일 크기 상한만 서버 전용 lib/r2.ts의 MAX_FILE_BYTES와 맞춘다.
 const DOC_MAX_BYTES = 20 * 1024 * 1024;
 
 // 드롭·선택 즉시 걸러낸다 — 서버 거절까지 왕복하면 등록→업로드 거절→되돌리기가
@@ -26,11 +27,13 @@ export default function DocsSection({
   isServerEvent,
   addDocument,
   removeDocument,
+  updateDocumentMetadata,
 }: {
   ev: EventItem;
   isServerEvent: boolean;
   addDocument: (file: File) => Promise<void>;
   removeDocument: (docId: number) => Promise<void>;
+  updateDocumentMetadata: (docId: number, metadata: DocumentMetadata) => Promise<void>;
 }) {
   const [dragOver, setDragOver] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -38,6 +41,10 @@ export default function DocsSection({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [editing, setEditing] = useState<{ id: number; displayName: string; tag: string } | null>(null);
+  const [savingMetadata, setSavingMetadata] = useState(false);
+  const [metadataError, setMetadataError] = useState<string | null>(null);
+  const [metadataMessage, setMetadataMessage] = useState('');
   // 현장 태블릿에서 ×가 오터치로 눌리기 쉽다(팀원 코드리뷰) — 한 번 누르면 바로
   // 지우지 않고 그 문서 id만 "확인 대기" 상태로 표시하고, 같은 버튼을 다시 누를
   // 때만 실제로 지운다. 4초 안에 다시 안 누르면 자동으로 풀린다.
@@ -46,7 +53,27 @@ export default function DocsSection({
   // 드롭존 하나·삭제 버튼 하나뿐이라, 업로드·삭제 중 하나라도 진행 중이면 나머지를
   // 막아 둘이 겹치지 않게 한다 — 자료 PUT은 전체 교체 계약이라 겹치면 나중 응답이
   // 먼저 응답을 덮어쓸 수 있다(StudioProvider의 addDocument 주석 참조).
-  const busy = uploading || deletingId !== null;
+  const busy = uploading || deletingId !== null || editing !== null;
+
+  async function handleMetadataSave(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editing || savingMetadata) return;
+    if (!editing.displayName.trim()) {
+      setMetadataError('자료 이름을 입력해 주세요.');
+      return;
+    }
+    setSavingMetadata(true);
+    setMetadataError(null);
+    try {
+      await updateDocumentMetadata(editing.id, { displayName: editing.displayName, tag: editing.tag });
+      setEditing(null);
+      setMetadataMessage(isServerEvent ? '자료 이름과 분류 태그를 저장했습니다.' : '자료 정보를 변경했습니다. 이 브라우저에만 반영됩니다.');
+    } catch (e) {
+      setMetadataError(e instanceof TypeError ? '연결을 확인하고 다시 저장해 주세요.' : e instanceof Error ? e.message : '자료 정보를 저장하지 못했습니다. 다시 시도해 주세요.');
+    } finally {
+      setSavingMetadata(false);
+    }
+  }
 
   // 여러 개를 드롭하면 순서대로 하나씩 올린다 — 동시에 보내면 StudioProvider의
   // 자료 PUT(전체 교체 계약)이 겹쳐 나중 응답이 먼저 응답을 덮어쓸 수 있다.
@@ -97,7 +124,7 @@ export default function DocsSection({
     <div style={{ maxWidth: 640 }}>
       <SectionTitle
         title="자료"
-        description="강의자료와 제품소개를 한 곳에서 다룹니다. 파일명에서 표시명을 자동으로 추론합니다."
+        description="파일명에서 표시명을 자동으로 추론합니다. 편집을 눌러 자료 이름과 분류 태그를 바꿀 수 있습니다."
         action={
           isServerEvent ? (
             <a
@@ -120,6 +147,20 @@ export default function DocsSection({
       />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {ev.documents.map((d) => (
+          editing?.id === d.id ? (
+            <form key={d.id} onSubmit={handleMetadataSave} style={{ background: UI.surface, border: `1px solid ${UI.brand}`, borderRadius: 12, padding: 16 }}>
+              <fieldset disabled={savingMetadata} style={{ border: 0, padding: 0, margin: 0, minWidth: 0, display: 'grid', gap: 14 }}>
+                <legend style={{ fontSize: 13, fontWeight: 650, color: UI.ink, marginBottom: 14 }}>자료 정보 편집</legend>
+                <TextInput label="자료 이름" value={editing.displayName} maxLength={DOCUMENT_NAME_MAX} onChange={value => setEditing({ ...editing, displayName: value })} hint="참가자 자료 목록에 표시됩니다." />
+                <TextInput label="분류 태그" value={editing.tag} maxLength={DOCUMENT_TAG_MAX} onChange={value => setEditing({ ...editing, tag: value })} hint="비워 두면 태그를 표시하지 않습니다." />
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button type="submit" style={{ ...ghostBtn, background: UI.brand, color: UI.onBrand }}>{savingMetadata ? '저장 중…' : '자료 정보 저장'}</button>
+                  <button type="button" style={ghostBtn} onClick={() => { setEditing(null); setMetadataError(null); }}>취소</button>
+                </div>
+              </fieldset>
+              {metadataError ? <p role="alert" style={{ fontSize: 12, color: UI.toneDangerFg, marginBottom: 0 }}>{metadataError}</p> : null}
+            </form>
+          ) : (
           <div
             key={d.id}
             style={{
@@ -170,7 +211,9 @@ export default function DocsSection({
             {d.tag ? (
               <div
                 style={{
-                  flex: '0 0 auto',
+                  flex: '0 1 auto',
+                  maxWidth: 120,
+                  overflowWrap: 'anywhere',
                   padding: '5px 10px',
                   borderRadius: 7,
                   fontSize: 11,
@@ -182,6 +225,18 @@ export default function DocsSection({
                 {d.tag}
               </div>
             ) : null}
+            <button
+              type="button"
+              style={{ ...ghostBtn, padding: '0 12px' }}
+              disabled={busy}
+              aria-label={`${d.displayName} 이름과 태그 편집`}
+              onClick={() => {
+                disarmDelete();
+                setEditing({ id: d.id, displayName: d.displayName, tag: d.tag ?? '' });
+                setMetadataError(null);
+                setMetadataMessage('');
+              }}
+            >편집</button>
             <button
               type="button"
               className="hv-x"
@@ -210,7 +265,9 @@ export default function DocsSection({
               {confirmDeleteId === d.id ? '확인' : '×'}
             </button>
           </div>
+          )
         ))}
+        <div role="status" style={{ fontSize: 12, color: UI.muted2 }}>{metadataMessage}</div>
         <button
           type="button"
           disabled={!isServerEvent || busy}

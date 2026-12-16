@@ -1,4 +1,6 @@
 export type { StudioDocument } from './model/types';
+export type { DocumentMetadata } from './model/types';
+export { DOCUMENT_NAME_MAX, DOCUMENT_TAG_MAX } from './lib/rules';
 export type { EventItem } from './model/types';
 export { seedEvents } from './model/defaults';
 export { autoSlug } from './lib/rules';
